@@ -8,12 +8,23 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['id', 'username']
 
 
+# class CommentSerializer(serializers.ModelSerializer):
+#     user = UserSerializer(read_only=True)
+
+#     class Meta:
+#         model = Comment
+#         fields = ('id', 'user', 'text', 'created_at')
+
 class CommentSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
 
     class Meta:
         model = Comment
-        fields = ('id', 'user', 'text', 'created_at')
+        fields = ('id', 'user', 'blog', 'text', 'created_at')
+        extra_kwargs = {
+            'blog': {'write_only': True}
+        }
+
 
 
 class BlogListSerializer(serializers.ModelSerializer):

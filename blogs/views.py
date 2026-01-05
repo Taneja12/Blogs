@@ -48,20 +48,41 @@ class BlogViewSet(viewsets.ModelViewSet):
         )
 
 
+# class CommentViewSet(viewsets.ModelViewSet):
+#     queryset = Comment.objects.all()
+#     serializer_class = CommentSerializer
+#     permission_classes = [permissions.IsAuthenticated]
+
+#     def get_queryset(self):
+#         blog_id = self.kwargs.get('blog_id')
+#         return Comment.objects.filter(
+#             blog_id=blog_id
+#         ).order_by('-created_at')
+
+#     def perform_create(self, serializer):
+#         blog_id = self.kwargs.get('blog_id')
+#         blog = get_object_or_404(Blog, id=blog_id)
+#         serializer.save(user=self.request.user, blog=blog)
+
 class CommentViewSet(viewsets.ModelViewSet):
-    queryset = Comment.objects.all()
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        blog_id = self.kwargs.get('blog_id')
-        return Comment.objects.filter(
-            blog_id=blog_id
-        ).order_by('-created_at')
+        queryset = Comment.objects.all().order_by('-created_at')
+
+        blog_id = self.request.query_params.get('blog')
+        if blog_id:
+            queryset = queryset.filter(blog_id=blog_id)
+
+        return queryset
 
     def perform_create(self, serializer):
-        blog_id = self.kwargs.get('blog_id')
+        blog_id = self.request.data.get('blog')
         blog = get_object_or_404(Blog, id=blog_id)
-        serializer.save(user=self.request.user, blog=blog)
 
+        serializer.save(
+            user=self.request.user,
+            blog=blog
+        )
 
